@@ -141,6 +141,12 @@
             color: var(--error);
         }
 
+        .location-banner.partial {
+            background: #FFF8E1;
+            border-color: #F0C93F;
+            color: #8D6E00;
+        }
+
         .form-title {
             text-align: center;
             margin-bottom: 25px;
@@ -514,7 +520,20 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 /* Owner-selected final design: modestly larger, frameless original logo. */
 .merged-logo img{width:208px;height:140px}
 @media(min-width:700px){.merged-logo img{width:225px;height:145px}}
-</style></head>
+</style><style>
+.level-board{max-height:430px;overflow-y:auto;border:1px solid #ccd6e3;border-radius:12px;background:#fff}
+.level-row{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid #e5e9ef;background:#fff;padding:13px 14px;cursor:pointer;color:#173454;font:inherit;line-height:1.7}
+.level-row:last-child{border-bottom:0}
+.level-row:hover{background:#fff7df}
+.level-row.selected{background:#fff7df;border-right:4px solid #c7a34b}
+.level-row span{display:block}
+.level-row .lr-date{color:#80651f;font-weight:700}
+.level-row .lr-name{font-weight:700}
+.level-row .lr-age{font-size:.88rem}
+.level-row .lr-phase{font-size:.8rem;color:#7a8aa0}
+.exam-level-native-enhanced{display:none!important}
+</style>
+</head>
 <body>
 
     <header>
@@ -535,7 +554,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         <!-- استمارة التسجيل -->
         <div id="registrationForm">
             <div id="locationBanner" class="location-banner">
-                <span id="locationStatusText">📍 جاري التحقق من موقعك الجغرافي (نطاق مركز قطور)...</span>
+                <span id="locationStatusText">📍 جاري التحقق من موقعك الجغرافي...</span>
                 <button type="button" class="btn btn-navy btn-sm" onclick="checkUserLocation()">تحديث الموقع</button>
             </div>
 
@@ -565,7 +584,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             </div>
 
             <div class="form-group">
-                <label><span class="required">*</span>القرية التابع لها (مركز قطور)</label>
+                <label id="villageLabel"><span class="required">*</span>القرية التابع لها (مركز قطور)</label>
                 <select id="village">
                     <option value="">-- اختر القرية --</option>
                     <option value="سماتاي">سماتاي</option>
@@ -585,18 +604,28 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <select id="quranLevel">
                     <option value="">-- اختر مستوى الحفظ والفئة العمرية --</option>
                     <optgroup label="المرحلة الأولى (التسجيل: 20 - 24 ديسمبر)">
-                        <option value="المستوى السابع: ربع القرآن (10 سنوات)" data-stage="المرحلة الأولى" data-maxage="10">المستوى السابع: ربع القرآن (10 سنوات)</option>
-                        <option value="المستوى السادس: ثلث القرآن (11 سنة)" data-stage="المرحلة الأولى" data-maxage="11">المستوى السادس: ثلث القرآن (11 سنة)</option>
-                        <option value="المستوى الخامس: نصف القرآن وثلثه (12 سنة)" data-stage="المرحلة الأولى" data-maxage="12">المستوى الخامس: نصف القرآن وثلثه (12 سنة)</option>
-                        <option value="المستوى الرابع: ثلثي القرآن (13 سنة)" data-stage="المرحلة الأولى" data-maxage="13">المستوى الرابع: ثلثي القرآن (13 سنة)</option>
-                        <option value="المستوى الثالث: ثلاثة أرباع القرآن (14 سنة)" data-stage="المرحلة الأولى" data-maxage="14">المستوى الثالث: ثلاثة أرباع القرآن (14 سنة)</option>
-                        <option value="المستوى الثاني: القرآن كاملاً (15 سنة)" data-stage="المرحلة الأولى" data-maxage="15">المستوى الثاني: القرآن كاملاً (15 سنة)</option>
+                        <option value="المستوى الأول: القرآن كامل (15 سنة)" data-stage="المرحلة الأولى" data-maxage="15">المستوى الأول: القرآن كامل (15 سنة)</option>
+                        <option value="المستوى الثاني: ثلاثة أرباع القرآن (14 سنة)" data-stage="المرحلة الأولى" data-maxage="14">المستوى الثاني: ثلاثة أرباع القرآن (14 سنة)</option>
+                        <option value="المستوى الثالث: ثلثي القرآن (13 سنة)" data-stage="المرحلة الأولى" data-maxage="13">المستوى الثالث: ثلثي القرآن (13 سنة)</option>
+                        <option value="المستوى الرابع: نصف القرآن (12 سنة)" data-stage="المرحلة الأولى" data-maxage="12">المستوى الرابع: نصف القرآن (12 سنة)</option>
+                        <option value="المستوى الخامس: ثلث القرآن (11 سنة)" data-stage="المرحلة الأولى" data-maxage="11">المستوى الخامس: ثلث القرآن (11 سنة)</option>
+                        <option value="المستوى السادس: ربع القرآن (10 سنوات)" data-stage="المرحلة الأولى" data-maxage="10">المستوى السادس: ربع القرآن (10 سنوات)</option>
                     </optgroup>
                     <optgroup label="المرحلة الثانية (التسجيل: 27 - 31 ديسمبر)">
-                        <option value="المستوى الأول: براعم غريبة (10 سنوات)" data-stage="المرحلة الثانية" data-maxage="10">المستوى الأول: براعم غريبة (10 سنوات)</option>
-                        <option value="المستوى الثامن: الأجزاء الصغرى (غير محدد)" data-stage="المرحلة الثانية" data-maxage="99">المستوى الثامن: الأجزاء الصغرى (غير محدد)</option>
+                        <option value="براعم الغربية - القرآن كامل (10 سنوات)" data-stage="المرحلة الثانية" data-maxage="10">براعم الغربية - القرآن كامل (10 سنوات)</option>
+                    </optgroup>
+                    <optgroup label="المرحلة الثالثة - الأجزاء الصغرى (التسجيل: 2 - 5 يناير)">
+                        <option value="المستوى الأول: ستة أجزاء (8 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="8">المستوى الأول: ستة أجزاء (8 سنوات)</option>
+                        <option value="المستوى الثاني: خمسة أجزاء (8 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="8">المستوى الثاني: خمسة أجزاء (8 سنوات)</option>
+                        <option value="المستوى الثالث: أربعة أجزاء (7 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="7">المستوى الثالث: أربعة أجزاء (7 سنوات)</option>
+                        <option value="المستوى الرابع: ثلاثة أجزاء (7 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="7">المستوى الرابع: ثلاثة أجزاء (7 سنوات)</option>
+                        <option value="المستوى الخامس: جزئين (6 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="6">المستوى الخامس: جزئين (6 سنوات)</option>
+                        <option value="المستوى السادس: جزء (6 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="6">المستوى السادس: جزء (6 سنوات)</option>
                     </optgroup>
                 </select>
+                <div id="levelBoard" class="level-board" role="listbox" aria-label="اختيار المستوى"></div>
+                <div id="noLevelMsg" style="display:none; margin-top:8px; padding:10px; background:#fdecea; color:#b71c1c; border-radius:10px; font-size:13px; font-weight:600; text-align:center;">⚠️ السن المستخرج من الرقم القومي أكبر من سقف كل المستويات المتاحة — لا يوجد مستوى مناسب لهذا الطفل.</div>
+                <div id="levelWindowNote" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; font-size:0.95rem; font-weight:bold; line-height:1.7;"></div>
             </div>
 
             <div class="form-group">
@@ -609,6 +638,15 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <input type="text" id="parentPhone" maxlength="11" placeholder="01012345678">
             </div>
 
+            <div class="form-group" id="priorGroup">
+                <label><span class="required">*</span>هل شاركت في نفس المستوى قبل كده؟</label>
+                <div style="display:flex; gap:16px; margin-top:6px;">
+                    <label style="font-weight:600; display:inline-flex; align-items:center; gap:6px; margin:0;"><input type="radio" style="width:auto; margin:0;" name="priorParticipation" value="لا" onchange="onPriorChange()"> لا</label>
+                    <label style="font-weight:600; display:inline-flex; align-items:center; gap:6px; margin:0;"><input type="radio" style="width:auto; margin:0;" name="priorParticipation" value="نعم" onchange="onPriorChange()"> نعم</label>
+                </div>
+                <div id="priorBlockMsg" style="display:none; margin-top:8px; padding:10px; background:#fdecea; color:#b71c1c; border-radius:10px; font-size:13px; font-weight:700; text-align:center; line-height:1.8;">⛔ عذرًا، لا يجوز للمتسابق أن يشارك في نفس المستوى مرة أخرى، ولا يمكن إتمام التسجيل.</div>
+            </div>
+
             <button id="submitBtn" class="btn" onclick="registerParticipant()">تأكيد التسجيل واستخراج كارت الدخول</button>
         </div>
 
@@ -618,7 +656,6 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <img src="516966617_765567609134510_2612765282649427684_n.jpg" alt="لوجو الشركة" class="ticket-logo-small">
                 <div>
                     <h2>🎫 كارت دخول المتسابق</h2>
-                    <p style="color: var(--navy); font-weight: 700; font-size: 0.9rem;">شركة القصواء للسياحة - قطاع قطور</p>
                 </div>
             </div>
 
@@ -628,8 +665,9 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <p><strong>المرحلة:</strong> <span id="tStage"></span></p>
                 <p><strong>اسم المتسابق:</strong> <span id="tApplicantName"></span></p>
                 <p><strong>القرية:</strong> <span id="tVillage"></span></p>
+                <p><strong>العنوان:</strong> <span id="tAddress"></span></p>
                 <p><strong>السن المستوفى:</strong> <span id="tAge"></span> سنوات</p>
-                <p><strong>المستوى:</strong> <span id="tLevel"></span></p>
+                <p><span id="tLevel"></span></p>
                 <p><strong>ولي الأمر:</strong> <span id="tParent"></span> (<span id="tPhone"></span>)</p>
             </div>
             <div>
@@ -656,15 +694,214 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         let currentUserRole = '';
         let currentPhotoBase64 = '';
 
-        // إعدادات النطاق الجغرافي (مركز قطور - الغربية)
-        const QUTOUR_LAT = 30.9715;
-        const QUTOUR_LNG = 30.9467;
-        const MAX_RADIUS_KM = 15;
-        let isLocationVerified = false;
+        // ===== بوابة الموقع الجديدة (معاينة) =====
+        // القرى التسع المعتمدة للمرحلة الأولى. إحداثيات: جوجل/GeoNames (انظر التقرير).
+        // علام وفتحي: بانتظار تحديد الموقع من المالك — lat/lng = null يعني القرية غير محسوبة في النطاق بعد.
+        const VILLAGES = [
+            { name: 'سماتاي',    lat: 30.99574, lng: 31.01333, r: 1.5 },
+            { name: 'ميت الشيخ', lat: 30.99500, lng: 31.02977, r: 1.2 },
+            { name: 'علام',      lat: 31.014009, lng: 31.031030, r: 1.2 },  // دبوس واتساب من المالك (مشترك مع فتحي)
+            { name: 'فتحي',      lat: 31.014009, lng: 31.031030, r: 1.2 },  // نفس الدبوس
+            { name: 'ماهر',      lat: 31.01415, lng: 31.03228, r: 1.0 },
+            { name: 'سليمان',    lat: 31.01808, lng: 31.03077, r: 1.0 },
+            { name: 'العرب',     lat: 31.00856, lng: 31.03481, r: 1.0 },
+            { name: 'القرنفلى',  lat: 31.02341, lng: 31.05000, r: 1.2 },
+            { name: 'الشركه',    lat: 30.96587, lng: 31.08400, r: 1.2 }
+        ];
+        // حدود محافظة الغربية (OSM relation 3584607 عبر Nominatim، مبسّطة لـ47 نقطة)
+        const GHARBIA_RING = [[30.74672,30.96909],[30.78343,30.92364],[30.76086,30.87882],[30.78946,30.84614],[30.76271,30.82173],[30.79487,30.82868],[30.80858,30.81447],[30.77042,30.78886],[30.75668,30.76208],[30.77635,30.76387],[30.79693,30.74871],[30.77232,30.7271],[30.76716,30.71277],[30.78821,30.69723],[30.86487,30.68157],[31.16767,30.61582],[31.26043,30.58379],[31.26016,30.6104],[31.27253,30.63546],[31.27374,30.67289],[31.25997,30.70572],[31.25409,30.72653],[31.24641,30.74066],[31.23364,30.74787],[31.22499,30.75946],[31.23351,30.77082],[31.23458,30.79257],[31.21989,30.81628],[31.22076,30.84009],[31.24575,30.84119],[31.24872,30.86572],[31.23318,30.87648],[31.24705,30.8814],[31.23563,30.89433],[31.24356,30.90708],[31.26123,30.91938],[31.24493,30.94213],[31.24173,30.95555],[31.26785,30.97371],[31.29657,30.9824],[31.2128,31.09758],[30.88031,30.97051],[30.86501,30.97326],[30.85763,30.97027],[30.78237,30.97676],[30.74927,30.97476],[30.74672,30.96909]];
+        // نوافذ التسجيل (بتوقيت القاهرة +02:00) — المرحلة الأولى ثم الثانية ثم الثالثة
+        const PHASES = {
+            P1: { start: '2026-12-20T00:00:00+02:00', end: '2026-12-24T23:30:00+02:00', text: 'من ٢٠ لـ ٢٤ ديسمبر ٢٠٢٦ (بتقفل ١١:٣٠ مساءً)' },
+            P2: { start: '2026-12-27T00:00:00+02:00', end: '2026-12-31T23:30:00+02:00', text: 'من ٢٧ لـ ٣١ ديسمبر ٢٠٢٦ (بتقفل ١١:٣٠ مساءً)' },
+            P3: { start: '2027-01-02T00:00:00+02:00', end: '2027-01-05T23:30:00+02:00', text: 'من ٢ لـ ٥ يناير ٢٠٢٧ (بتقفل ١١:٣٠ مساءً)' }
+        };
+        const MAX_GPS_ACCURACY_M = 1500;   // دقة أسوأ من كده = الموقع غير صالح، اطلب إعادة المحاولة
+        const ACC_BONUS_CAP_KM   = 1.0;    // سماحية الحواف: نضيف دقة الجهاز لنطاق القرية بحد أقصى ١ كم
+
+        // userZone: {kind:'village'|'gharbia'|'outside'|'pending', villageName?, accuracyM?}
+        let userZone = { kind: 'pending' };
         let userDistanceKm = null;
+
+        function nowMs() { return Date.now(); }
+
+        function pointInGharbia(lat, lng) {
+            const ring = GHARBIA_RING; let inside = false;
+            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+                if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+            }
+            return inside;
+        }
+
+        function computeZone(lat, lng, accuracyM) {
+            const accKm = Math.min((accuracyM || 0) / 1000, ACC_BONUS_CAP_KM);
+            let best = null; const names = [];
+            for (const v of VILLAGES) {
+                if (v.lat === null) continue;
+                const d = calculateDistance(v.lat, v.lng, lat, lng);
+                if (d <= v.r + accKm) names.push(v.name);
+                if (d <= v.r + accKm && (!best || d < best.d)) best = { v, d };
+            }
+            if (best) return { kind: 'village', villageName: best.v.name, villageNames: names, distanceKm: best.d, accuracyM };
+            if (pointInGharbia(lat, lng)) return { kind: 'gharbia', accuracyM };
+            return { kind: 'outside', accuracyM };
+        }
+
+        // هل المستوى المحدد متاح من نطاق المستخدم الحالي؟
+        const PHASE3_VILLAGES = ['ماهر', 'الشركه', 'سليمان', 'العرب'];
+        function zoneAllows(opt) {
+            if (!opt || !opt.value) return { ok: true, msg: '' };
+            const isGov = opt.value.indexOf('براعم الغربية') === 0;
+            const isP3 = opt.getAttribute('data-stage') === 'المرحلة الثالثة';
+            if (userZone.kind === 'pending') return { ok: false, msg: '📍 جاري التحقق من موقعك أولاً...' };
+            if (userZone.kind === 'outside') return { ok: false, msg: '⛔ التسجيل غير متاح من خارج محافظة الغربية.' };
+            if (isP3) {
+                const inFour = userZone.kind === 'village' && (userZone.villageNames || []).some(function(n){ return PHASE3_VILLAGES.indexOf(n) >= 0; });
+                if (!inFour) return { ok: false, msg: '⛔ مستويات الأجزاء الصغرى متاحة فقط داخل قرى: ماهر، الشركة، سليمان، العرب.' };
+                return { ok: true, msg: '' };
+            }
+            if (!isGov && userZone.kind !== 'village') {
+                return { ok: false, msg: '⛔ مستويات المرحلة الأولى متاحة فقط داخل القرى التسع: سماتاي، ميت الشيخ، علام، فتحي، ماهر، سليمان، العرب، القرنفلى، الشركه.' };
+            }
+            return { ok: true, msg: '' };
+        }
+
+        function phaseOf(opt) {
+            const st = opt.getAttribute('data-stage');
+            return PHASES[st === 'المرحلة الثالثة' ? 'P3' : (st === 'المرحلة الثانية' ? 'P2' : 'P1')];
+        }
+
+        function windowState(opt) {
+            const ph = phaseOf(opt);
+            if (!ph) return { open: false, msg: '⏳ موعد التسجيل لهذا المستوى لم يُحدد بعد — سيُعلن قريبًا.', when: 'pending' };
+            const now = nowMs();
+            const s = Date.parse(ph.start), e = Date.parse(ph.end);
+            if (now < s) return { open: false, msg: '⏳ التسجيل لهذا المستوى لم يفتح بعد — ' + ph.text + '.', when: 'before' };
+            if (now > e) return { open: false, msg: '❌ انتهى التسجيل لهذا المستوى (' + ph.text + ').', when: 'after' };
+            return { open: true, msg: '', when: 'in' };
+        }
+
+        function updateGateUI() {
+            const sel = document.getElementById('quranLevel');
+            const opt = sel.options[sel.selectedIndex];
+            const note = document.getElementById('levelWindowNote');
+            const submitBtn = document.getElementById('submitBtn');
+            if (!opt || !opt.value) { note.style.display = 'none'; applyZoneToSubmit(); return; }
+            const ph = phaseOf(opt);
+            const w = windowState(opt);
+            const z = zoneAllows(opt);
+            let html = ph ? ('📅 التسجيل لهذا المستوى: ' + ph.text + ((w.open && z.ok) ? ' — مفتوح الآن ✅' : '')) : '📅 موعد التسجيل لهذا المستوى لم يُحدد بعد — سيُعلن قريبًا';
+            note.style.display = 'block';
+            note.style.background = (w.open && z.ok) ? '#e8f5e9' : '#fdecea';
+            note.style.color = (w.open && z.ok) ? '#1b5e20' : '#b71c1c';
+            note.innerText = html;
+            if (!w.open) showAlert(w.msg); else if (!z.ok) showAlert(z.msg); else hideAlert();
+            syncVillageField(opt ? opt.value : '');
+            submitBtn.disabled = !(w.open && z.ok) || !!window.priorLocked;
+            syncBoardSelection();
+        }
+
+        function applyZoneToSubmit() {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = (userZone.kind === 'outside' || userZone.kind === 'pending') || !!window.priorLocked;
+        }
+
+        // إخفاء المستويات غير المناسبة لسن الطفل من الرقم القومي — قاعدة exact، مرجع ٣١ ديسمبر ٢٠٢٦
+        function filterLevelsByAge() {
+            const sel = document.getElementById('quranLevel');
+            const msg = document.getElementById('noLevelMsg');
+            const id = document.getElementById('nationalId').value.trim();
+            let birthDate = null;
+            if (/^[23]\d{13}$/.test(id)) {
+                const century = id[0] === '2' ? 1900 : 2000;
+                const y = century + parseInt(id.substr(1, 2)), mo = parseInt(id.substr(3, 2)), d = parseInt(id.substr(5, 2));
+                const bd = new Date(y, mo - 1, d);
+                if (!isNaN(bd) && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && bd <= new Date(2026, 11, 31)) birthDate = bd;
+            }
+            let visible = 0;
+            for (const o of sel.options) {
+                const mx = parseInt(o.getAttribute('data-maxage'));
+                if (isNaN(mx)) continue;
+                const show = !birthDate || mx >= 99 || birthDate >= new Date(2026 - mx, 11, 31);
+                o.hidden = !show; o.disabled = !show;
+                if (show) visible++;
+            }
+            if (sel.selectedIndex > 0 && sel.options[sel.selectedIndex].disabled) {
+                sel.selectedIndex = 0;
+                updateGateUI();
+            }
+            msg.style.display = (birthDate && visible === 0) ? 'block' : 'none';
+            syncBoardFilter();
+        }
+
+        // لوحة المستويات — صف لكل مستوى: اليوم والتاريخ والمستوى والسن (تصميم لوحة المواعيد)
+        function buildLevelBoard() {
+            const sel = document.getElementById('quranLevel');
+            const board = document.getElementById('levelBoard');
+            const opts = [...sel.options].filter(o => o.value);
+            for (const o of opts) {
+                const btn = document.createElement('button');
+                btn.type = 'button'; btn.className = 'level-row'; btn.dataset.optValue = o.value;
+                const name = document.createElement('span'); name.className = 'lr-name';
+                name.textContent = o.textContent.replace(/ \(.*\)$/, '');
+                const age = document.createElement('span'); age.className = 'lr-age';
+                age.textContent = o.dataset.maxage === '99' ? 'السن: غير محدد' : 'السن لا يزيد عن ' + o.dataset.maxage + ' سنة';
+                const phase = document.createElement('span'); phase.className = 'lr-phase';
+                phase.textContent = o.parentElement.label;
+                btn.append(name, age, phase);
+                btn.addEventListener('click', function() {
+                    sel.value = o.value;
+                    sel.dispatchEvent(new Event('change', {bubbles: true}));
+                });
+                board.appendChild(btn);
+            }
+            sel.classList.add('exam-level-native-enhanced');
+        }
+        function syncBoardSelection() {
+            const sel = document.getElementById('quranLevel');
+            const board = document.getElementById('levelBoard');
+            if (!board) return;
+            for (const row of board.children) row.classList.toggle('selected', sel.value !== '' && row.dataset.optValue === sel.value);
+        }
+        function syncBoardFilter() {
+            const sel = document.getElementById('quranLevel');
+            const board = document.getElementById('levelBoard');
+            if (!board) return;
+            for (const row of board.children) {
+                const o = [...sel.options].find(x => x.value === row.dataset.optValue);
+                row.style.display = (o && o.disabled) ? 'none' : '';
+            }
+        }
+
+        // محافظة الميلاد من الرقم القومي (الخانتان ٨-٩) — الجدول الرسمي لأكواد المحافظات
+        const GOV_BY_CODE = { '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية','13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة','19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط','26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد','33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية' };
+        function govFromNationalId(id) { return GOV_BY_CODE[String(id || '').substring(7, 9)] || ''; }
+
+        // المراكز الثمانية لمحافظة الغربية — حقل «القرية» يتحول لقائمة المراكز مع براعم الغربية
+        const MARKAZ_GHARBIA = ['قطور', 'طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'سمنود', 'بسيون', 'السنطة'];
+        const NINE_VILLAGES = ['سماتاي', 'ميت الشيخ', 'علام', 'فتحي', 'ماهر', 'سليمان', 'العرب', 'القرنفلى', 'الشركه'];
+        function syncVillageField(levelValue) {
+            const sel = document.getElementById('village');
+            const label = document.getElementById('villageLabel');
+            const isL1 = levelValue && levelValue.indexOf('براعم الغربية') === 0;
+            const lo = levelValue ? [...sel.ownerDocument.getElementById('quranLevel').options].find(x => x.value === levelValue) : null;
+            const isP3 = !!(lo && lo.getAttribute('data-stage') === 'المرحلة الثالثة');
+            const list = isL1 ? MARKAZ_GHARBIA : (isP3 ? PHASE3_VILLAGES : NINE_VILLAGES);
+            const ph = isL1 ? '-- اختر المركز --' : '-- اختر القرية --';
+            const current = sel.value;
+            sel.innerHTML = '<option value="">' + ph + '</option>' + list.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+            if (list.indexOf(current) >= 0) sel.value = current;
+            label.innerHTML = '<span class="required">*</span>' + (isL1 ? 'المركز التابع له (محافظة الغربية)' : 'القرية التابع لها (مركز قطور)');
+        }
 
         window.onload = function() {
             checkUserLocation();
+            document.getElementById('quranLevel').addEventListener('change', updateGateUI);
+            buildLevelBoard();
+            document.getElementById('nationalId').addEventListener('input', filterLevelsByAge);
+            filterLevelsByAge();
+            updateGateUI();
         };
 
         function calculateDistance(lat1, lon1, lat2, lon2) {
@@ -681,46 +918,49 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         function checkUserLocation() {
             const banner = document.getElementById('locationBanner');
             const statusText = document.getElementById('locationStatusText');
-            const submitBtn = document.getElementById('submitBtn');
 
             banner.className = 'location-banner';
-            statusText.innerText = '📍 جاري التحقق من موقعك الجغرافي (نطاق مركز قطور)...';
+            statusText.innerText = '📍 جاري التحقق من موقعك الجغرافي...';
+
+            function onFix(lat, lng, accuracyM) {
+                if (accuracyM && accuracyM > MAX_GPS_ACCURACY_M) {
+                    userZone = { kind: 'pending' };
+                    banner.className = 'location-banner denied';
+                    statusText.innerText = '⚠️ دقة تحديد الموقع ضعيفة (±' + Math.round(accuracyM) + ' متر). جرّف في مكان مفتوح واضغط "تحديث الموقع".';
+                    applyZoneToSubmit(); updateGateUI();
+                    return;
+                }
+                userZone = computeZone(lat, lng, accuracyM || 0);
+                if (userZone.kind === 'village') {
+                    banner.className = 'location-banner verified';
+                    statusText.innerText = '✅ موقعك داخل نطاق قرية «' + userZone.villageName + '» — كل المستويات متاحة من موقعك.';
+                } else if (userZone.kind === 'gharbia') {
+                    banner.className = 'location-banner partial';
+                    statusText.innerText = '🟡 موقعك داخل محافظة الغربية لكن خارج القرى التسع — المتاح من موقعك: براعم الغربية فقط.';
+                } else {
+                    banner.className = 'location-banner denied';
+                    statusText.innerText = '⛔ موقعك خارج محافظة الغربية — التسجيل غير متاح من هذا الموقع.';
+                }
+                hideAlert();
+                applyZoneToSubmit(); updateGateUI();
+            }
 
             if (!navigator.geolocation) {
-                isLocationVerified = false;
+                userZone = { kind: 'pending' };
                 banner.className = 'location-banner denied';
                 statusText.innerText = '❌ متصفحك لا يدعم تحديد الموقع الجغرافي (GPS).';
-                submitBtn.disabled = true;
+                applyZoneToSubmit();
                 return;
             }
 
             navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const userLat = position.coords.latitude;
-                    const userLng = position.coords.longitude;
-                    const distance = calculateDistance(QUTOUR_LAT, QUTOUR_LNG, userLat, userLng);
-                    userDistanceKm = distance.toFixed(1);
-
-                    if (distance <= MAX_RADIUS_KM) {
-                        isLocationVerified = true;
-                        banner.className = 'location-banner verified';
-                        statusText.innerText = '✅ تم التحقق من موقعك داخل نطاق مركز قطور بنجاح.';
-                        submitBtn.disabled = false;
-                        hideAlert();
-                    } else {
-                        isLocationVerified = false;
-                        banner.className = 'location-banner denied';
-                        statusText.innerText = `⛔ عذراً، أنت خارج نطاق المسابقة (تبعد ${userDistanceKm} كم عن قطور). التسجيل لأبناء مركز قطور فقط.`;
-                        submitBtn.disabled = true;
-                        showAlert('⛔ عذراً، التسجيل في هذه المسابقة متاح فقط للمقيمين داخل النطاق الجغرافي لمركز قطور.');
-                    }
-                },
+                function(position) { onFix(position.coords.latitude, position.coords.longitude, position.coords.accuracy); },
                 function(error) {
-                    isLocationVerified = false;
+                    userZone = { kind: 'pending' };
                     banner.className = 'location-banner denied';
-                    submitBtn.disabled = true;
+                    applyZoneToSubmit();
                     if (error.code === error.PERMISSION_DENIED) {
-                        statusText.innerText = '⚠️ يجب السماح للمتصفح بالوصول لموقعك (Location) لتأكيد وجودك في قطور.';
+                        statusText.innerText = '⚠️ يجب السماح للمتصفح بالوصول لموقعك (Location) لتأكيد نطاق التسجيل.';
                         showAlert('⚠️ تم رفض الوصول للموقع الجغرافي. يرجى تفعيل الـ GPS والسماح للموقع ثم الضغط على "تحديث الموقع".');
                     } else {
                         statusText.innerText = '⚠️ تعذر تحديد موقعك بدقة، يرجى تفعيل الـ GPS والمحاولة مرة أخرى.';
@@ -783,12 +1023,64 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             document.getElementById('alertBox').style.display = 'none';
         }
 
+        // قفل «شارك قبل كده» مربوط بالرقم القومي (محفوظ على الجهاز localStorage)
+        const PRIOR_MSG = '⛔ لا يجوز للمتسابق أن يشارك في نفس المستوى مرة أخرى — لا يمكن إتمام التسجيل.';
+        window.priorLocked = false; window.priorSrc = '';
+        function priorIds() { try { return JSON.parse(localStorage.getItem('qaswaa_prior_yes_ids') || '[]'); } catch (e) { return []; } }
+        function savePriorId(id) { try { const a = priorIds(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem('qaswaa_prior_yes_ids', JSON.stringify(a)); } } catch (e) {} }
+        function curNid() { const v = (document.getElementById('nationalId').value || '').trim(); return /^\d{14}$/.test(v) ? v : ''; }
+        function lockPrior(src) {
+            window.priorLocked = true; window.priorSrc = src;
+            const y = document.querySelector('input[name="priorParticipation"][value="نعم"]');
+            y.checked = true;
+            document.querySelectorAll('input[name="priorParticipation"]').forEach(function(x){ x.disabled = true; });
+            document.getElementById('priorBlockMsg').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+        }
+        function unlockPrior() {
+            window.priorLocked = false; window.priorSrc = '';
+            document.querySelectorAll('input[name="priorParticipation"]').forEach(function(x){ x.disabled = false; x.checked = false; });
+            document.getElementById('priorBlockMsg').style.display = 'none';
+            hideAlert();
+            updateGateUI();
+        }
+        function onPriorChange() {
+            const r = document.querySelector('input[name="priorParticipation"]:checked');
+            document.getElementById('priorBlockMsg').style.display = (r && r.value === 'نعم') ? 'block' : 'none';
+            if (r && r.value === 'نعم') {
+                const id = curNid();
+                if (id) savePriorId(id);
+                lockPrior(id ? 'id' : 'page');
+            }
+        }
+        function onNidForPrior() {
+            const id = curNid();
+            if (id && priorIds().indexOf(id) >= 0) { lockPrior('id'); showAlert(PRIOR_MSG); }
+            else if (window.priorLocked && window.priorSrc === 'id') { unlockPrior(); }
+            else if (window.priorLocked && window.priorSrc === 'page' && id) { savePriorId(id); window.priorSrc = 'id'; }
+        }
+        window.addEventListener('load', function() {
+            const n = document.getElementById('nationalId');
+            n.addEventListener('input', onNidForPrior);
+            n.addEventListener('change', onNidForPrior);
+            onNidForPrior();
+        });
+
         async function registerParticipant() {
             hideAlert();
+            const priorR = document.querySelector('input[name="priorParticipation"]:checked');
+            { const sid = curNid(); if (sid && priorIds().indexOf(sid) >= 0) { lockPrior('id'); showAlert(PRIOR_MSG); return; } }
+            if (window.priorLocked) { showAlert('⛔ لا يجوز للمتسابق أن يشارك في نفس المستوى مرة أخرى — لا يمكن إتمام التسجيل.'); return; }
+            if (!priorR) { showAlert('⚠️ الرجاء الإجابة على سؤال: هل شاركت في نفس المستوى قبل كده؟'); return; }
+            if (window.priorLocked || priorR.value === 'نعم') { onPriorChange(); showAlert('⛔ لا يجوز للمتسابق أن يشارك في نفس المستوى مرة أخرى — لا يمكن إتمام التسجيل.'); return; }
 
-            if (!isLocationVerified) {
-                showAlert('⛔ لا يمكن إتمام التسجيل قبل التحقق من وجودك داخل النطاق الجغرافي لمركز قطور.');
-                checkUserLocation();
+            // فحص النطاق عند الإرسال (المستوى + الموقع معًا)
+            const levelSel0 = document.getElementById('quranLevel');
+            const opt0 = levelSel0.options[levelSel0.selectedIndex];
+            const z0 = zoneAllows(opt0 && opt0.value ? opt0 : null);
+            if (!z0.ok) {
+                showAlert(z0.msg || '⛔ لا يمكن إتمام التسجيل قبل التحقق من موقعك الجغرافي.');
+                if (userZone.kind === 'pending') checkUserLocation();
                 return;
             }
             
@@ -815,18 +1107,11 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const stage = selectedOption.getAttribute('data-stage');
             const maxAge = parseInt(selectedOption.getAttribute('data-maxage'));
 
-            const now = new Date();
-            if (stage === 'المرحلة الثانية') {
-                const start2 = new Date('2026-12-27T00:00:00');
-                const end2 = new Date('2026-12-31T23:59:59');
-                if (now < start2) {
-                    showAlert('⏳ عذراً، باب التسجيل للمرحلة الثانية سيفتح رسمياً يوم 27 ديسمبر 2026.');
-                    return;
-                }
-                if (now > end2) {
-                    showAlert('❌ عذراً، انتهت فترة التسجيل للمرحلة الثانية (انتهت في 31 ديسمبر 2026).');
-                    return;
-                }
+            // فحص نافذة التسجيل الخاصة بالمستوى المحدد (بتوقيت القاهرة)
+            const wSel = windowState(selectedOption);
+            if (!wSel.open) {
+                showAlert(wSel.msg);
+                return;
             }
 
             if (nationalId.length !== 14 || isNaN(nationalId)) {
@@ -858,9 +1143,13 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 return;
             }
 
-            if (age > maxAge) {
-                showAlert(`⚠️ عذراً، السن المستوفى (${age} سنة) يتجاوز الحد الأقصى المسموح به لهذا المستوى (${maxAge} سنوات).`);
-                return;
+            // السن exact لكل المستويات المحددة بسقف: يوم واحد فوق السقف يرفض (مرجع ٣١ ديسمبر ٢٠٢٦)
+            if (maxAge < 99) {
+                const cutoff = new Date(2026 - maxAge, 11, 31);
+                if (birthDate < cutoff) {
+                    showAlert(`⚠️ عذراً، هذا المستوى لسن ${maxAge} سنوات فأقل تمامًا — يوم واحد زيادة غير مقبول (مرجع الحساب ٣١ ديسمبر ٢٠٢٦).`);
+                    return;
+                }
             }
 
             const submitBtn = document.getElementById('submitBtn');
@@ -881,6 +1170,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     parentName,
                     parentPhone,
                     photo: currentPhotoBase64,
+                    previousParticipation: priorR.value,
                     date: regDate
                 };
 
@@ -911,6 +1201,8 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 document.getElementById('tStage').innerText = stage;
                 document.getElementById('tRegNo').innerText = regNo;
                 document.getElementById('tVillage').innerText = village;
+                const isLevel1Card = quranLevel.indexOf('براعم الغربية') === 0;
+                document.getElementById('tAddress').innerText = isLevel1Card ? (village + ' - الغربية') : (village + ' - مركز قطور - الغربية');
                 document.getElementById('tApplicantName').innerText = applicantName;
                 document.getElementById('tAge').innerText = age;
                 document.getElementById('tLevel').innerText = quranLevel;
@@ -935,6 +1227,8 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             document.getElementById('quranLevel').value = '';
             document.getElementById('parentName').value = '';
             document.getElementById('parentPhone').value = '';
+            document.querySelectorAll('input[name="priorParticipation"]').forEach(function(x){x.checked=false;});
+            onPriorChange();
             document.getElementById('applicantPhoto').value = '';
             currentPhotoBase64 = '';
             document.getElementById('photoPreview').style.display = 'none';
