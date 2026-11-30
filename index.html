@@ -531,6 +531,9 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 .level-row .lr-name{font-weight:700}
 .level-row .lr-age{font-size:.88rem}
 .level-row .lr-phase{font-size:.8rem;color:#7a8aa0}
+.phase-head{background:#102f5b;color:#fff;padding:10px 14px;font-weight:800;line-height:1.6;border-top:3px solid #c7a34b}
+.phase-head small{display:block;font-weight:600;font-size:.8rem;color:#e8d9a6}
+.phase-head:first-child{border-top:0}
 .exam-level-native-enhanced{display:none!important}
 </style>
 </head>
@@ -840,16 +843,25 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const sel = document.getElementById('quranLevel');
             const board = document.getElementById('levelBoard');
             const opts = [...sel.options].filter(o => o.value);
+            let lastGroup = null; let gi = 0;
             for (const o of opts) {
+                if (o.parentElement !== lastGroup) {
+                    lastGroup = o.parentElement; gi++;
+                    const m = (lastGroup.label || '').match(/^(.*?)\s*\((.*)\)\s*$/);
+                    const head = document.createElement('div'); head.className = 'phase-head'; head.dataset.group = gi;
+                    head.innerHTML = '<span></span><small></small>';
+                    head.firstChild.textContent = m ? m[1] : lastGroup.label;
+                    head.lastChild.textContent = m ? m[2] : '';
+                    board.appendChild(head);
+                }
                 const btn = document.createElement('button');
+                btn.dataset.group = gi;
                 btn.type = 'button'; btn.className = 'level-row'; btn.dataset.optValue = o.value;
                 const name = document.createElement('span'); name.className = 'lr-name';
                 name.textContent = o.textContent.replace(/ \(.*\)$/, '');
                 const age = document.createElement('span'); age.className = 'lr-age';
                 age.textContent = o.dataset.maxage === '99' ? 'السن: غير محدد' : 'السن لا يزيد عن ' + o.dataset.maxage + ' سنة';
-                const phase = document.createElement('span'); phase.className = 'lr-phase';
-                phase.textContent = o.parentElement.label;
-                btn.append(name, age, phase);
+                btn.append(name, age);
                 btn.addEventListener('click', function() {
                     sel.value = o.value;
                     sel.dispatchEvent(new Event('change', {bubbles: true}));
@@ -868,10 +880,15 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const sel = document.getElementById('quranLevel');
             const board = document.getElementById('levelBoard');
             if (!board) return;
+            const shown = {};
             for (const row of board.children) {
+                if (!row.dataset.optValue) continue;
                 const o = [...sel.options].find(x => x.value === row.dataset.optValue);
-                row.style.display = (o && o.disabled) ? 'none' : '';
+                const hide = !!(o && o.disabled);
+                row.style.display = hide ? 'none' : '';
+                if (!hide) shown[row.dataset.group] = true;
             }
+            for (const row of board.children) if (!row.dataset.optValue) row.style.display = shown[row.dataset.group] ? '' : 'none';
         }
 
         // محافظة الميلاد من الرقم القومي (الخانتان ٨-٩) — الجدول الرسمي لأكواد المحافظات
