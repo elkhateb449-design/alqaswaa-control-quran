@@ -577,6 +577,17 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             </div>
 
             <div class="form-group">
+                <label><span class="required">*</span>صورة شهادة الميلاد (واضحة وكاملة)</label>
+                <div class="photo-upload-box" onclick="document.getElementById('certPhoto').click()">
+                    <p id="certUploadText" style="color: var(--navy); font-weight: 700;">📄 اضغط هنا لاختيار أو تصوير شهادة الميلاد</p>
+                    <p style="font-size: 0.8rem; color: #7F8C8D; margin-top: 4px;">صوّرها في إضاءة جيدة، كل الصفحة ظاهرة والكلام مقروء. الصورة غير الواضحة لن تُقبل.</p>
+                    <img id="certPreview" class="photo-preview" style="max-width:100%;height:auto;max-height:220px;border-radius:8px" alt="معاينة الشهادة">
+                </div>
+                <input type="file" id="certPhoto" accept="image/*" style="display: none;" onchange="handleCertUpload(event)">
+                <div id="certMsg" style="display:none;margin-top:8px;font-weight:700;font-size:0.9rem"></div>
+            </div>
+
+            <div class="form-group">
                 <label><span class="required">*</span>اسم المتسابق الرباعي</label>
                 <input type="text" id="applicantName" placeholder="أدخل اسم المتسابق رباعياً باللغة العربية">
             </div>
@@ -672,6 +683,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <p><strong>السن المستوفى:</strong> <span id="tAge"></span> سنوات</p>
                 <p><span id="tLevel"></span></p>
                 <p><strong>ولي الأمر:</strong> <span id="tParent"></span> (<span id="tPhone"></span>)</p>
+                <p id="tResultRow"><strong>النتيجة:</strong> <span style="display:inline-block;min-width:140px;border-bottom:1.5px dotted #777;">&nbsp;</span></p>
             </div>
             <div>
                 <p style="font-size: 0.9rem; color: #555; font-weight: bold;">رقم كود الدخول بالمسابقة:</p>
@@ -696,6 +708,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         let participants = [];
         let currentUserRole = '';
         let currentPhotoBase64 = '';
+        let currentCertBase64 = '';
 
         // ===== بوابة الموقع الجديدة (معاينة) =====
         // القرى التسع المعتمدة للمرحلة الأولى. إحداثيات: جوجل/GeoNames (انظر التقرير).
@@ -932,6 +945,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             return R * c;
         }
 
+        let geoTry = 0;
         function checkUserLocation() {
             const banner = document.getElementById('locationBanner');
             const statusText = document.getElementById('locationStatusText');
@@ -970,21 +984,96 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 return;
             }
 
+            // حماية من التعليق: لو المتصفح ما ردش (نافذة الإذن متجاهَلة/محجوبة) نظهر رسالة واضحة
+            const myTry = ++geoTry; let settled = false;
+            function fail(msg, alertMsg) {
+                if (settled || myTry !== geoTry) return; settled = true; clearTimeout(watchdog);
+                userZone = { kind: 'pending' };
+                banner.className = 'location-banner denied';
+                statusText.innerText = msg;
+                if (alertMsg) showAlert(alertMsg);
+                applyZoneToSubmit(); updateGateUI();
+            }
+            const watchdog = setTimeout(function() {
+                fail('⚠️ المتصفح لم يرد على طلب الموقع. اضغط على أيقونة القفل 🔒 بجانب عنوان الموقع واختر الموقع (Location) = السماح، ثم اضغط "تحديث الموقع".',
+                     '⚠️ لم يصل تحديد الموقع. اسمح للموقع بالوصول لموقعك من أيقونة القفل بجانب العنوان ثم اضغط "تحديث الموقع".');
+            }, 20000);
             navigator.geolocation.getCurrentPosition(
-                function(position) { onFix(position.coords.latitude, position.coords.longitude, position.coords.accuracy); },
+                function(position) { if (settled || myTry !== geoTry) return; settled = true; clearTimeout(watchdog); onFix(position.coords.latitude, position.coords.longitude, position.coords.accuracy); },
                 function(error) {
-                    userZone = { kind: 'pending' };
-                    banner.className = 'location-banner denied';
-                    applyZoneToSubmit();
                     if (error.code === error.PERMISSION_DENIED) {
-                        statusText.innerText = '⚠️ يجب السماح للمتصفح بالوصول لموقعك (Location) لتأكيد نطاق التسجيل.';
-                        showAlert('⚠️ تم رفض الوصول للموقع الجغرافي. يرجى تفعيل الـ GPS والسماح للموقع ثم الضغط على "تحديث الموقع".');
+                        fail('⚠️ يجب السماح للمتصفح بالوصول لموقعك (Location) لتأكيد نطاق التسجيل. اضغط على القفل 🔒 بجانب العنوان واسمح بالموقع ثم "تحديث الموقع".',
+                             '⚠️ تم رفض الوصول للموقع الجغرافي. يرجى السماح للموقع ثم الضغط على "تحديث الموقع".');
+                    } else if (error.code === error.TIMEOUT) {
+                        fail('⚠️ انتهت مهلة تحديد الموقع. تأكد من تشغيل الموقع في الجهاز ثم اضغط "تحديث الموقع".');
                     } else {
-                        statusText.innerText = '⚠️ تعذر تحديد موقعك بدقة، يرجى تفعيل الـ GPS والمحاولة مرة أخرى.';
+                        fail('⚠️ تعذر تحديد موقعك. فعّل خدمة الموقع في الجهاز (على ويندوز: الإعدادات > الخصوصية > الموقع) ثم اضغط "تحديث الموقع".');
                     }
                 },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
             );
+        }
+
+        // ===== صورة شهادة الميلاد: فحص الوضوح قبل القبول =====
+        const CERT_MIN_LONG_SIDE = 1000;   // أقل بُعد أطول للصورة الأصلية بالبكسل
+        const CERT_MIN_SHORT_SIDE = 700;
+        const CERT_MIN_SHARPNESS = 60;     // تباين لابلاس على نسخة 900px (معايَر على صور تجريبية)
+        const CERT_MIN_BRIGHTNESS = 70;    // متوسط الإضاءة 0-255
+        const CERT_MAX_BRIGHTNESS = 245;
+        function certReject(msg) {
+            currentCertBase64 = '';
+            const m = document.getElementById('certMsg');
+            m.style.display = 'block'; m.style.color = '#b71c1c'; m.innerText = '❌ ' + msg;
+            document.getElementById('certPreview').style.display = 'none';
+            document.getElementById('certUploadText').innerText = '📄 اضغط هنا لاختيار أو تصوير شهادة الميلاد';
+            document.getElementById('certPhoto').value = '';
+        }
+        function certMeasure(img) {
+            const W = 900, sc = Math.min(1, W / Math.max(img.width, img.height));
+            const w = Math.max(8, Math.round(img.width * sc)), h = Math.max(8, Math.round(img.height * sc));
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+            const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+            let sum = 0;
+            for (let i = 0; i < w * h; i++) { g[i] = 0.299 * d[4*i] + 0.587 * d[4*i+1] + 0.114 * d[4*i+2]; sum += g[i]; }
+            let n = 0, s1 = 0, s2 = 0;
+            for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+                const i = yy * w + xx;
+                const l = 4 * g[i] - g[i-1] - g[i+1] - g[i-w] - g[i+w];
+                s1 += l; s2 += l * l; n++;
+            }
+            return { sharp: s2 / n - (s1 / n) * (s1 / n), bright: sum / (w * h) };
+        }
+        function handleCertUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const msg = document.getElementById('certMsg');
+            if (!/^image\//.test(file.type)) { certReject('الملف المختار ليس صورة. اختر صورة لشهادة الميلاد.'); return; }
+            const reader = new FileReader();
+            reader.onerror = function() { certReject('تعذر قراءة الصورة، جرّب صورة أخرى.'); };
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onerror = function() { certReject('تعذر فتح الصورة، جرّب صورة أخرى بصيغة JPG أو PNG.'); };
+                img.onload = function() {
+                    const lng = Math.max(img.width, img.height), sht = Math.min(img.width, img.height);
+                    if (lng < CERT_MIN_LONG_SIDE || sht < CERT_MIN_SHORT_SIDE) { certReject('الصورة صغيرة أو منخفضة الجودة. صوّر الشهادة من الكاميرا مباشرة وبحجم أصلي (مش صورة مصغّرة أو من واتساب).'); return; }
+                    const q = certMeasure(img);
+                    if (q.bright < CERT_MIN_BRIGHTNESS) { certReject('الصورة مظلمة. صوّر الشهادة في إضاءة أوضح.'); return; }
+                    if (q.bright > CERT_MAX_BRIGHTNESS) { certReject('الصورة مضيئة جدًا ومحروقة. تجنّب الفلاش المباشر وصوّر مرة أخرى.'); return; }
+                    if (q.sharp < CERT_MIN_SHARPNESS) { certReject('الصورة غير واضحة (مهزوزة أو خارج التركيز). ثبّت الموبايل وصوّر الشهادة مرة أخرى بحيث يكون الكلام مقروءًا.'); return; }
+                    const maxSize = 1400, sc = Math.min(1, maxSize / lng);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * sc); canvas.height = Math.round(img.height * sc);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    currentCertBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                    const pv = document.getElementById('certPreview');
+                    pv.src = currentCertBase64; pv.style.display = 'block';
+                    document.getElementById('certUploadText').innerText = '✅ تم اختيار صورة الشهادة (اضغط لتغييرها)';
+                    msg.style.display = 'block'; msg.style.color = '#1b5e20'; msg.innerText = '✅ الصورة واضحة ومقبولة.';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function handlePhotoUpload(event) {
@@ -1114,6 +1203,10 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 showAlert('📸 يرجى رفع الصورة الشخصية للمتسابق أولاً.');
                 return;
             }
+            if (!currentCertBase64) {
+                showAlert('📄 يرجى رفع صورة شهادة الميلاد واضحة. الصورة غير الواضحة لن تُقبل.');
+                return;
+            }
 
             if (!applicantName || !nationalId || !village || !quranLevel || !parentName || !parentPhone) {
                 showAlert('⚠️ الرجاء إكمال جميع البيانات المطلوبة بدقة.');
@@ -1187,6 +1280,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     parentName,
                     parentPhone,
                     photo: currentPhotoBase64,
+                    birthCertPhoto: currentCertBase64,
                     previousParticipation: priorR.value,
                     date: regDate
                 };
@@ -1199,6 +1293,12 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 
                 if (out && out.ok === false && out.error === 'duplicate_national_id') {
                     showAlert('⚠️ هذا الرقم القومي مسجل مسبقاً في المسابقة ولا يمكن تكراره.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
+                    return;
+                }
+                if (out && out.ok === false && out.error === 'birth_cert_required') {
+                    showAlert('📄 صورة شهادة الميلاد مطلوبة وغير مقبولة بدونها. ارفع صورة واضحة وحاول مرة أخرى.');
                     submitBtn.disabled = false;
                     submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
                     return;
@@ -1247,6 +1347,11 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             document.querySelectorAll('input[name="priorParticipation"]').forEach(function(x){x.checked=false;});
             onPriorChange();
             document.getElementById('applicantPhoto').value = '';
+            currentCertBase64 = '';
+            document.getElementById('certPhoto').value = '';
+            document.getElementById('certPreview').style.display = 'none';
+            document.getElementById('certMsg').style.display = 'none';
+            document.getElementById('certUploadText').innerText = '📄 اضغط هنا لاختيار أو تصوير شهادة الميلاد';
             currentPhotoBase64 = '';
             document.getElementById('photoPreview').style.display = 'none';
             document.getElementById('uploadText').innerText = '📸 اضغط هنا لاختيار أو التقاط الصورة الشخصية';
