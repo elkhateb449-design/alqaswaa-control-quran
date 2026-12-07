@@ -681,6 +681,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 <p><strong>القرية:</strong> <span id="tVillage"></span></p>
                 <p><strong>العنوان:</strong> <span id="tAddress"></span></p>
                 <p><strong>السن المستوفى:</strong> <span id="tAge"></span> سنوات</p>
+                <p><strong>تاريخ الميلاد:</strong> <span id="tBirth"></span></p>
                 <p><span id="tLevel"></span></p>
                 <p><strong>ولي الأمر:</strong> <span id="tParent"></span> (<span id="tPhone"></span>)</p>
                 <p id="tResultRow"><strong>النتيجة:</strong> <span style="display:inline-block;min-width:140px;border-bottom:1.5px dotted #777;">&nbsp;</span></p>
@@ -1322,6 +1323,8 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 document.getElementById('tAddress').innerText = isLevel1Card ? (village + ' - الغربية') : (village + ' - مركز قطور - الغربية');
                 document.getElementById('tApplicantName').innerText = applicantName;
                 document.getElementById('tAge').innerText = age;
+                const birthDateObj = new Date(year, month - 1, day);
+                document.getElementById('tBirth').innerText = birthDateObj.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
                 document.getElementById('tLevel').innerText = quranLevel;
                 document.getElementById('tParent').innerText = parentName;
                 document.getElementById('tPhone').innerText = parentPhone;
