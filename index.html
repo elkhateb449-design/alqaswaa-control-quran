@@ -1324,7 +1324,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                 document.getElementById('tApplicantName').innerText = applicantName;
                 document.getElementById('tAge').innerText = age;
                 const birthDateObj = new Date(year, month - 1, day);
-                document.getElementById('tBirth').innerText = birthDateObj.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+                document.getElementById('tBirth').innerText = birthDateObj.toLocaleDateString('ar-EG-u-nu-latn', {day:'numeric', month:'long', year:'numeric'});
                 document.getElementById('tLevel').innerText = quranLevel;
                 document.getElementById('tParent').innerText = parentName;
                 document.getElementById('tPhone').innerText = parentPhone;
