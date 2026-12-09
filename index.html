@@ -534,8 +534,6 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 .phase-head{background:#102f5b;color:#fff;padding:10px 14px;font-weight:800;line-height:1.6;border-top:3px solid #c7a34b}
 .phase-head small{display:block;font-weight:600;font-size:.8rem;color:#e8d9a6}
 .phase-head:first-child{border-top:0}
-.level-row.locked{filter:blur(2.5px);opacity:.5;cursor:not-allowed}
-.phase-head.locked{filter:blur(1.5px);opacity:.65}
 .exam-level-native-enhanced{display:none!important}
 </style>
 </head>
@@ -897,29 +895,15 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const sel = document.getElementById('quranLevel');
             const board = document.getElementById('levelBoard');
             if (!board) return;
-            const shown = {}; const openByGroup = {}; const textByGroup = {};
+            const shown = {};
             for (const row of board.children) {
                 if (!row.dataset.optValue) continue;
                 const o = [...sel.options].find(x => x.value === row.dataset.optValue);
                 const hide = !!(o && o.disabled);
                 row.style.display = hide ? 'none' : '';
-                if (!hide) {
-                    shown[row.dataset.group] = true;
-                    const w = o ? windowState(o) : { open: false };
-                    row.classList.toggle('locked', !w.open);
-                    if (w.open) openByGroup[row.dataset.group] = true;
-                    const ph = o ? phaseOf(o) : null;
-                    if (ph && !textByGroup[row.dataset.group]) textByGroup[row.dataset.group] = ph.text;
-                }
+                if (!hide) shown[row.dataset.group] = true;
             }
-            for (const row of board.children) {
-                if (row.dataset.optValue) continue;
-                row.style.display = shown[row.dataset.group] ? '' : 'none';
-                const isOpen = !!openByGroup[row.dataset.group];
-                row.classList.toggle('locked', !isOpen);
-                const sm = row.querySelector('small');
-                if (sm) sm.textContent = isOpen ? 'التسجيل مفتوح الآن' : ('يفتح ' + (textByGroup[row.dataset.group] || 'قريبًا'));
-            }
+            for (const row of board.children) if (!row.dataset.optValue) row.style.display = shown[row.dataset.group] ? '' : 'none';
         }
 
         // محافظة الميلاد من الرقم القومي (الخانتان ٨-٩) — الجدول الرسمي لأكواد المحافظات
