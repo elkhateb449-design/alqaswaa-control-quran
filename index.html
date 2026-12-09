@@ -810,6 +810,9 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             P2: { start: '2026-12-27T00:00:00+02:00', end: '2026-12-31T23:30:00+02:00', text: 'من 27 إلى 31 ديسمبر' },
             P3: { start: '2027-01-02T00:00:00+02:00', end: '2027-01-05T23:30:00+02:00', text: 'من 2 إلى 5 يناير 2027' }
         };
+        // ==== وضع التجربة: التسجيل مفتوح في كل المراحل ومن أي مكان ====
+        // خليها false لما تحب المواعيد الرسمية والتحقق من الموقع يرجعوا يشتغلوا
+        const TEST_OPEN = true;
         const MAX_GPS_ACCURACY_M = 1500;   // دقة أسوأ من كده = الموقع غير صالح، اطلب إعادة المحاولة
         const ACC_BONUS_CAP_KM   = 1.0;    // سماحية الحواف: نضيف دقة الجهاز لنطاق القرية بحد أقصى ١ كم
 
@@ -845,6 +848,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         // هل المستوى المحدد متاح من نطاق المستخدم الحالي؟
         const PHASE3_VILLAGES = ['ماهر', 'الشركه', 'سليمان', 'العرب'];
         function zoneAllows(opt) {
+            if (TEST_OPEN) return { ok: true, msg: '' };
             if (!opt || !opt.value) return { ok: true, msg: '' };
             const isGov = opt.value.indexOf('براعم الغربية') === 0 || opt.value.indexOf('براعم قطور') === 0;
             const isP3 = opt.getAttribute('data-stage') === 'المرحلة الثالثة';
@@ -867,6 +871,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         }
 
         function windowState(opt) {
+            if (TEST_OPEN) return { open: true, msg: '', when: 'in' };
             const ph = phaseOf(opt);
             if (!ph) return { open: false, msg: '⏳ موعد التسجيل لهذا المستوى لم يُحدد بعد — سيُعلن قريبًا.', when: 'pending' };
             const now = nowMs();
@@ -898,7 +903,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 
         function applyZoneToSubmit() {
             const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = (userZone.kind === 'outside' || userZone.kind === 'pending') || !!window.priorLocked;
+            submitBtn.disabled = TEST_OPEN ? !!window.priorLocked : ((userZone.kind === 'outside' || userZone.kind === 'pending') || !!window.priorLocked);
         }
 
         // إخفاء المستويات غير المناسبة لسن الطفل من الرقم القومي — قاعدة exact، مرجع ٣١ ديسمبر ٢٠٢٦
@@ -1041,6 +1046,13 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 
         let geoTry = 0;
         function checkUserLocation() {
+            if (TEST_OPEN) {                       // وضع التجربة: من غير تحقق من الموقع
+                userZone = { kind: 'gharbia' };
+                var bn = document.getElementById('locationBanner');
+                if (bn) bn.style.display = 'none';
+                applyZoneToSubmit(); updateGateUI();
+                return;
+            }
             const banner = document.getElementById('locationBanner');
             const statusText = document.getElementById('locationStatusText');
 
