@@ -315,8 +315,8 @@
         }
 
         .ticket-logo-small {
-            width: 80px;
-            height: 80px;
+            width: 112px;
+            height: 112px;
             object-fit: contain;
             border-radius: 50%;
             border: 3px solid var(--gold);
@@ -333,8 +333,8 @@
         }
 
         .ticket-avatar {
-            width: 110px;
-            height: 110px;
+            width: 172px;
+            height: 172px;
             border-radius: 50%;
             object-fit: cover;
             border: 4px solid var(--gold);
@@ -540,6 +540,8 @@
             header, footer, #registrationForm, #alertBox { display: none !important; }
             #mainContainer { position: static; margin: 0; padding: 0; box-shadow: none; background: #fff; }
             body { background: #fff; }
+            /* الكارت يتصغّر شوية في الطباعة بس، عشان يفضل في ورقة A4 واحدة */
+            #ticketView { zoom: 0.84; }
         }
     </style>
 <style>
