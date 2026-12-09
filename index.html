@@ -534,6 +534,8 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
 .phase-head{background:#102f5b;color:#fff;padding:10px 14px;font-weight:800;line-height:1.6;border-top:3px solid #c7a34b}
 .phase-head small{display:block;font-weight:600;font-size:.8rem;color:#e8d9a6}
 .phase-head:first-child{border-top:0}
+.level-row.locked{filter:blur(2.5px);opacity:.5;cursor:not-allowed}
+.phase-head.locked{filter:blur(1.5px);opacity:.65}
 .exam-level-native-enhanced{display:none!important}
 </style>
 </head>
@@ -627,6 +629,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     </optgroup>
                     <optgroup label="المرحلة الثانية (التسجيل مفتوح)">
                         <option value="براعم الغربية - القرآن كامل (10 سنوات)" data-stage="المرحلة الثانية" data-maxage="10">براعم الغربية - القرآن كامل (10 سنوات)</option>
+                        <option value="براعم قطور - القرآن كامل (13 سنة)" data-stage="المرحلة الثانية" data-maxage="13">براعم قطور - القرآن كامل (13 سنة)</option>
                     </optgroup>
                     <optgroup label="المرحلة الثالثة - الأجزاء الصغرى (التسجيل مفتوح)">
                         <option value="المستوى الأول: ستة أجزاء (8 سنوات)" data-exam-date="الخميس ٢٨ يناير ٢٠٢٧" data-stage="المرحلة الثالثة" data-maxage="8">المستوى الأول: ستة أجزاء (8 سنوات)</option>
@@ -729,9 +732,9 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         const GHARBIA_RING = [[30.74672,30.96909],[30.78343,30.92364],[30.76086,30.87882],[30.78946,30.84614],[30.76271,30.82173],[30.79487,30.82868],[30.80858,30.81447],[30.77042,30.78886],[30.75668,30.76208],[30.77635,30.76387],[30.79693,30.74871],[30.77232,30.7271],[30.76716,30.71277],[30.78821,30.69723],[30.86487,30.68157],[31.16767,30.61582],[31.26043,30.58379],[31.26016,30.6104],[31.27253,30.63546],[31.27374,30.67289],[31.25997,30.70572],[31.25409,30.72653],[31.24641,30.74066],[31.23364,30.74787],[31.22499,30.75946],[31.23351,30.77082],[31.23458,30.79257],[31.21989,30.81628],[31.22076,30.84009],[31.24575,30.84119],[31.24872,30.86572],[31.23318,30.87648],[31.24705,30.8814],[31.23563,30.89433],[31.24356,30.90708],[31.26123,30.91938],[31.24493,30.94213],[31.24173,30.95555],[31.26785,30.97371],[31.29657,30.9824],[31.2128,31.09758],[30.88031,30.97051],[30.86501,30.97326],[30.85763,30.97027],[30.78237,30.97676],[30.74927,30.97476],[30.74672,30.96909]];
         // نوافذ التسجيل (بتوقيت القاهرة +02:00) — المرحلة الأولى ثم الثانية ثم الثالثة
         const PHASES = {
-            P1: { start: '2026-11-01T00:00:00+02:00', end: '2027-01-31T23:59:00+02:00', text: 'التسجيل مفتوح حاليًا' },
-            P2: { start: '2026-11-01T00:00:00+02:00', end: '2027-01-31T23:59:00+02:00', text: 'التسجيل مفتوح حاليًا' },
-            P3: { start: '2026-11-01T00:00:00+02:00', end: '2027-01-31T23:59:00+02:00', text: 'التسجيل مفتوح حاليًا' }
+            P1: { start: '2026-12-20T00:00:00+02:00', end: '2026-12-24T23:30:00+02:00', text: 'من 20 إلى 24 ديسمبر' },
+            P2: { start: '2026-12-27T00:00:00+02:00', end: '2026-12-31T23:30:00+02:00', text: 'من 27 إلى 31 ديسمبر' },
+            P3: { start: '2027-01-02T00:00:00+02:00', end: '2027-01-05T23:30:00+02:00', text: 'من 2 إلى 5 يناير 2027' }
         };
         const MAX_GPS_ACCURACY_M = 1500;   // دقة أسوأ من كده = الموقع غير صالح، اطلب إعادة المحاولة
         const ACC_BONUS_CAP_KM   = 1.0;    // سماحية الحواف: نضيف دقة الجهاز لنطاق القرية بحد أقصى ١ كم
@@ -769,7 +772,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         const PHASE3_VILLAGES = ['ماهر', 'الشركه', 'سليمان', 'العرب'];
         function zoneAllows(opt) {
             if (!opt || !opt.value) return { ok: true, msg: '' };
-            const isGov = opt.value.indexOf('براعم الغربية') === 0;
+            const isGov = opt.value.indexOf('براعم الغربية') === 0 || opt.value.indexOf('براعم قطور') === 0;
             const isP3 = opt.getAttribute('data-stage') === 'المرحلة الثالثة';
             if (userZone.kind === 'pending') return { ok: false, msg: '📍 جاري التحقق من موقعك أولاً...' };
             if (userZone.kind === 'outside') return { ok: false, msg: '⛔ التسجيل غير متاح من خارج محافظة الغربية.' };
@@ -894,31 +897,47 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const sel = document.getElementById('quranLevel');
             const board = document.getElementById('levelBoard');
             if (!board) return;
-            const shown = {};
+            const shown = {}; const openByGroup = {}; const textByGroup = {};
             for (const row of board.children) {
                 if (!row.dataset.optValue) continue;
                 const o = [...sel.options].find(x => x.value === row.dataset.optValue);
                 const hide = !!(o && o.disabled);
                 row.style.display = hide ? 'none' : '';
-                if (!hide) shown[row.dataset.group] = true;
+                if (!hide) {
+                    shown[row.dataset.group] = true;
+                    const w = o ? windowState(o) : { open: false };
+                    row.classList.toggle('locked', !w.open);
+                    if (w.open) openByGroup[row.dataset.group] = true;
+                    const ph = o ? phaseOf(o) : null;
+                    if (ph && !textByGroup[row.dataset.group]) textByGroup[row.dataset.group] = ph.text;
+                }
             }
-            for (const row of board.children) if (!row.dataset.optValue) row.style.display = shown[row.dataset.group] ? '' : 'none';
+            for (const row of board.children) {
+                if (row.dataset.optValue) continue;
+                row.style.display = shown[row.dataset.group] ? '' : 'none';
+                const isOpen = !!openByGroup[row.dataset.group];
+                row.classList.toggle('locked', !isOpen);
+                const sm = row.querySelector('small');
+                if (sm) sm.textContent = isOpen ? 'التسجيل مفتوح الآن' : ('يفتح ' + (textByGroup[row.dataset.group] || 'قريبًا'));
+            }
         }
 
         // محافظة الميلاد من الرقم القومي (الخانتان ٨-٩) — الجدول الرسمي لأكواد المحافظات
         const GOV_BY_CODE = { '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية','13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة','19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط','26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد','33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية' };
         function govFromNationalId(id) { return GOV_BY_CODE[String(id || '').substring(7, 9)] || ''; }
 
-        // المراكز الثمانية لمحافظة الغربية — حقل «القرية» يتحول لقائمة المراكز مع براعم الغربية
-        const MARKAZ_GHARBIA = ['قطور', 'طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'سمنود', 'بسيون', 'السنطة'];
+        // مراكز محافظة الغربية (قطور ليست فيها — لها مستوى «براعم قطور») — حقل «القرية» يتحول لقائمة المراكز مع براعم الغربية
+        const MARKAZ_GHARBIA = ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'سمنود', 'بسيون', 'السنطة'];
         const NINE_VILLAGES = ['سماتاي', 'ميت الشيخ', 'علام', 'فتحي', 'ماهر', 'سليمان', 'العرب', 'القرنفلى', 'الشركه'];
+        const QUTUR_BUD_VILLAGES = ['قطور'].concat(NINE_VILLAGES);   // «براعم قطور»: المركز + القرى التسع
         function syncVillageField(levelValue) {
             const sel = document.getElementById('village');
             const label = document.getElementById('villageLabel');
             const isL1 = levelValue && levelValue.indexOf('براعم الغربية') === 0;
+            const isQuturBuds = levelValue && levelValue.indexOf('براعم قطور') === 0;
             const lo = levelValue ? [...sel.ownerDocument.getElementById('quranLevel').options].find(x => x.value === levelValue) : null;
             const isP3 = !!(lo && lo.getAttribute('data-stage') === 'المرحلة الثالثة');
-            const list = isL1 ? MARKAZ_GHARBIA : (isP3 ? PHASE3_VILLAGES : NINE_VILLAGES);
+            const list = isL1 ? MARKAZ_GHARBIA : (isQuturBuds ? QUTUR_BUD_VILLAGES : (isP3 ? PHASE3_VILLAGES : NINE_VILLAGES));
             const ph = isL1 ? '-- اختر المركز --' : '-- اختر القرية --';
             const current = sel.value;
             sel.innerHTML = '<option value="">' + ph + '</option>' + list.map(v => '<option value="' + v + '">' + v + '</option>').join('');
@@ -968,7 +987,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     statusText.innerText = '✅ موقعك داخل نطاق قرية «' + userZone.villageName + '» — كل المستويات متاحة من موقعك.';
                 } else if (userZone.kind === 'gharbia') {
                     banner.className = 'location-banner partial';
-                    statusText.innerText = '🟡 موقعك داخل محافظة الغربية لكن خارج القرى التسع — المتاح من موقعك: براعم الغربية فقط.';
+                    statusText.innerText = '🟡 موقعك داخل محافظة الغربية لكن خارج القرى التسع — المتاح من موقعك: براعم الغربية وبراعم قطور.';
                 } else {
                     banner.className = 'location-banner denied';
                     statusText.innerText = '⛔ موقعك خارج محافظة الغربية — التسجيل غير متاح من هذا الموقع.';
@@ -1174,6 +1193,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         });
 
         async function registerParticipant() {
+            if (window.__qaswaaSubmitting) return;   // منع الإرسال المزدوج أثناء المحاولات
             hideAlert();
             const priorR = document.querySelector('input[name="priorParticipation"]:checked');
             { const sid = curNid(); if (sid && priorIds().indexOf(sid) >= 0) { lockPrior('id'); showAlert(PRIOR_MSG); return; } }
@@ -1266,6 +1286,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
             submitBtn.innerText = '⏳ جاري حفظ البيانات واستخراج الكارت...';
+            window.__qaswaaSubmitting = true;
 
             try {
                 const regDate = new Date().toLocaleDateString('ar-EG');
@@ -1286,28 +1307,60 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     date: regDate
                 };
 
-                const res = await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                const out = await res.json();
+                // إعادة المحاولة التلقائية: 4 محاولات كحد أقصى، بفواصل زمنية متزايدة
+                const MAX_ATTEMPTS = 4;
+                const RETRY_DELAYS_MS = [3000, 8000, 15000];
+                let out = null;
+                let attemptsUsed = 0;
+                let lastFailure = 'network';
+
+                for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                    attemptsUsed = attempt;
+                    if (attempt > 1) {
+                        const base = RETRY_DELAYS_MS[Math.min(attempt - 2, RETRY_DELAYS_MS.length - 1)];
+                        const jitter = Math.round(base * (Math.random() * 0.5 - 0.25));
+                        showAlert('جاري الحفظ... محاولة ' + attempt + ' من ' + MAX_ATTEMPTS + ' — متقفلش الصفحة');
+                        await new Promise(function (r) { setTimeout(r, Math.max(1000, base + jitter)); });
+                    }
+                    try {
+                        const res = await fetch(GOOGLE_SCRIPT_URL, {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+                        out = await res.json();
+                    } catch (e) {
+                        // صفحة خطأ من جوجل (مش JSON) أو الشبكة قطعت: نعيد المحاولة
+                        out = null;
+                        lastFailure = 'network';
+                        continue;
+                    }
+                    if (out && out.ok === false && out.error === 'busy') {
+                        out = null;
+                        lastFailure = 'busy';
+                        continue;
+                    }
+                    break;
+                }
+
+                if (!out) {
+                    if (lastFailure === 'busy') {
+                        showAlert('⏳ السيرفر مشغول حالياً، حاول مرة تانية بعد ثواني.');
+                    } else {
+                        showAlert('❌ حدث خطأ في الاتصال بالإنترنت، يرجى المحاولة مرة أخرى.');
+                    }
+                    return;
+                }
 
                 if (out && out.ok === false && out.error === 'duplicate_national_id') {
-                    showAlert('⚠️ هذا الرقم القومي مسجل مسبقاً في المسابقة ولا يمكن تكراره.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
+                    if (attemptsUsed > 1) {
+                        showAlert('تسجيلك اتسجل. كلم الفريق على واتساب يبعتلك رقم التسجيل');
+                    } else {
+                        showAlert('⚠️ هذا الرقم القومي مسجل مسبقاً في المسابقة ولا يمكن تكراره.');
+                    }
                     return;
                 }
                 if (out && out.ok === false && out.error === 'birth_cert_required') {
                     showAlert('📄 صورة شهادة الميلاد مطلوبة وغير مقبولة بدونها. ارفع صورة واضحة وحاول مرة أخرى.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
-                    return;
-                }
-                if (out && out.ok === false && out.error === 'busy') {
-                    showAlert('⏳ السيرفر مشغول حالياً، حاول مرة تانية بعد ثواني.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
                     return;
                 }
                 if (!out || !out.ok || !out.regNo) {
@@ -1335,6 +1388,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             } catch (err) {
                 showAlert('❌ حدث خطأ في الاتصال بالإنترنت، يرجى المحاولة مرة أخرى.');
             } finally {
+                window.__qaswaaSubmitting = false;
                 submitBtn.disabled = false;
                 submitBtn.innerText = 'تأكيد التسجيل واستخراج كارت الدخول';
             }
