@@ -810,6 +810,9 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             P2: { start: '2026-12-27T00:00:00+02:00', end: '2026-12-31T23:30:00+02:00', text: 'من 27 إلى 31 ديسمبر' },
             P3: { start: '2027-01-02T00:00:00+02:00', end: '2027-01-05T23:30:00+02:00', text: 'من 2 إلى 5 يناير 2027' }
         };
+        // مركز قطور (المدينة) — «براعم قطور» لأبناء المركز فقط
+        const QUTUR_CENTER = { lat: 30.97225, lng: 30.95614 };
+        const QUTUR_RADIUS_KM = 4.5;   // أقرب قرية من القرى التسع = 6.05 كم، وطنطا 21 كم
         const MAX_GPS_ACCURACY_M = 1500;   // دقة أسوأ من كده = الموقع غير صالح، اطلب إعادة المحاولة
         const ACC_BONUS_CAP_KM   = 1.0;    // سماحية الحواف: نضيف دقة الجهاز لنطاق القرية بحد أقصى ١ كم
 
@@ -854,7 +857,13 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
             if (isQuturBuds) {
                 const vs = document.getElementById('village');
                 const v = vs ? String(vs.value || '').trim() : '';
-                if (v !== 'قطور') return { ok: false, msg: '⛔ «براعم قطور» متاحة لأبناء مركز قطور فقط.' };
+                if (QUTUR_BUD_VILLAGES.indexOf(v) < 0) return { ok: false, msg: '⛔ «براعم قطور» متاحة لأبناء مركز قطور فقط.' };
+                const qBonus = Math.min((userZone.accuracyM || 0) / 1000, ACC_BONUS_CAP_KM);
+                const inQuturCity = typeof userZone.quturKm === 'number' && userZone.quturKm <= QUTUR_RADIUS_KM + qBonus;
+                const inQuturVillage = userZone.kind === 'village';
+                if (!inQuturCity && !inQuturVillage) {
+                    return { ok: false, msg: '⛔ «براعم قطور» متاحة لأبناء مركز قطور فقط — موقعك الحالي خارج مركز قطور.' };
+                }
                 return { ok: true, msg: '' };
             }
             if (isP3) {
@@ -1010,7 +1019,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
         // مراكز محافظة الغربية (قطور ليست فيها — لها مستوى «براعم قطور») — حقل «القرية» يتحول لقائمة المراكز مع براعم الغربية
         const MARKAZ_GHARBIA = ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'سمنود', 'بسيون', 'السنطة'];
         const NINE_VILLAGES = ['سماتاي', 'ميت الشيخ', 'علام', 'فتحي', 'ماهر', 'سليمان', 'العرب', 'القرنفلى', 'الشركه'];
-        const QUTUR_BUD_VILLAGES = ['قطور'];   // «براعم قطور»: مركز قطور فقط
+        const QUTUR_BUD_VILLAGES = ['قطور'].concat(NINE_VILLAGES);   // «براعم قطور»: مدينة قطور + القرى التسع
         function syncVillageField(levelValue) {
             const sel = document.getElementById('village');
             const label = document.getElementById('villageLabel');
@@ -1064,6 +1073,7 @@ header:before{opacity:.045;right:-115px;top:100px;width:360px;height:360px;trans
                     return;
                 }
                 userZone = computeZone(lat, lng, accuracyM || 0);
+                userZone.quturKm = calculateDistance(QUTUR_CENTER.lat, QUTUR_CENTER.lng, lat, lng);
                 if (userZone.kind === 'village') {
                     banner.className = 'location-banner verified';
                     statusText.innerText = '✅ موقعك داخل نطاق قرية «' + userZone.villageName + '» — كل المستويات متاحة من موقعك.';
